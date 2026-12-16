@@ -1,0 +1,61 @@
+from app.models.academic import (
+    Course,
+    CourseMaterial,
+    Department,
+    Enrollment,
+    Subject,
+    SystemSetting,
+    Timetable,
+)
+from app.models.assessment import (
+    Assignment,
+    Attendance,
+    Examination,
+    Mark,
+    Result,
+    Submission,
+)
+from app.models.operations import (
+    Announcement,
+    AuditLog,
+    CommunicationMessage,
+    Fee,
+    LeaveRequest,
+    Notification,
+    Payment,
+)
+from app.models.user import (
+    Administrator,
+    Faculty,
+    PasswordResetToken,
+    Student,
+    User,
+)
+
+__all__ = [
+    "User",
+    "Student",
+    "Faculty",
+    "Administrator",
+    "PasswordResetToken",
+    "Department",
+    "Course",
+    "Subject",
+    "Enrollment",
+    "Timetable",
+    "CourseMaterial",
+    "SystemSetting",
+    "Attendance",
+    "Assignment",
+    "Submission",
+    "Examination",
+    "Mark",
+    "Result",
+    "Fee",
+    "Payment",
+    "LeaveRequest",
+    "Announcement",
+    "Notification",
+    "AuditLog",
+    "CommunicationMessage",
+]

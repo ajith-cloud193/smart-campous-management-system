@@ -1,0 +1,276 @@
+import React, { useRef, useState } from 'react';
+import { Canvas, useFrame } from '@react-three/fiber';
+import { ContactShadows, Float, Html, OrbitControls, Sparkles } from '@react-three/drei';
+import * as THREE from 'three';
+import { Building2, Cpu, Sparkles as SparklesIcon, Users } from 'lucide-react';
+import { useTheme } from '../context/ThemeContext';
+import { ThreeErrorBoundary } from './ThreeErrorBoundary';
+
+export interface CampusBuildingInfo {
+  id: string;
+  name: string;
+  code: string;
+  department: string;
+  position: [number, number, number];
+  size: [number, number, number];
+  color: string;
+  accent: string;
+  capacity: string;
+  energyStatus: string;
+}
+
+const BUILDINGS: CampusBuildingInfo[] = [
+  {
+    id: 'quantum',
+    name: 'Quantum Block A',
+    code: 'CSE',
+    department: 'Computer Science & Engineering',
+    position: [-2.7, 1.35, -0.8],
+    size: [1.6, 2.7, 1.4],
+    color: '#0ea5e9',
+    accent: '#38bdf8',
+    capacity: '1,240 Students • 18 Smart Labs',
+    energyStatus: '94% Solar Grid Active',
+  },
+  {
+    id: 'dome',
+    name: 'Aetheris Innovation Dome',
+    code: 'HUB',
+    department: 'Central Library, AI Core & Auditorium',
+    position: [0, 0.95, 0.6],
+    size: [1.9, 1.9, 1.9],
+    color: '#6366f1',
+    accent: '#818cf8',
+    capacity: '2,000 Seats • 24/7 Digital Twin',
+    energyStatus: 'Net-Zero Microgrid',
+  },
+  {
+    id: 'photonics',
+    name: 'Photonics Block B',
+    code: 'ECE',
+    department: 'Electronics, Robotics & IoT',
+    position: [2.8, 1.15, -0.6],
+    size: [1.5, 2.3, 1.5],
+    color: '#10b981',
+    accent: '#34d399',
+    capacity: '880 Students • Cleanroom & Drone Bay',
+    energyStatus: '91% Smart HVAC Efficiency',
+  },
+  {
+    id: 'horizon',
+    name: 'Horizon Center C',
+    code: 'MGT',
+    department: 'Technology Management & FinTech',
+    position: [0.1, 0.85, -2.6],
+    size: [2.3, 1.7, 1.2],
+    color: '#8b5cf6',
+    accent: '#a78bfa',
+    capacity: '620 Students • Executive Studios',
+    energyStatus: '88% Renewable Powered',
+  },
+];
+
+interface BuildingMeshProps {
+  building: CampusBuildingInfo;
+  selected: boolean;
+  onSelect: (b: CampusBuildingInfo) => void;
+}
+
+const BuildingMesh: React.FC<BuildingMeshProps> = ({ building, selected, onSelect }) => {
+  const meshRef = useRef<THREE.Mesh>(null);
+  const [hovered, setHovered] = useState(false);
+
+  useFrame((_, delta) => {
+    if (meshRef.current) {
+      const targetScale = hovered || selected ? 1.06 : 1.0;
+      meshRef.current.scale.lerp(new THREE.Vector3(targetScale, targetScale, targetScale), delta * 6);
+    }
+  });
+
+  const [w, h, d] = building.size;
+
+  return (
+    <group position={building.position}>
+      <mesh
+        ref={meshRef}
+        castShadow
+        receiveShadow
+        onClick={(e) => {
+          e.stopPropagation();
+          onSelect(building);
+        }}
+        onPointerOver={() => setHovered(true)}
+        onPointerOut={() => setHovered(false)}
+      >
+        {building.id === 'dome' ? (
+          <cylinderGeometry args={[w * 0.55, w * 0.65, h, 8]} />
+        ) : (
+          <boxGeometry args={[w, h, d]} />
+        )}
+        <meshStandardMaterial
+          color={building.color}
+          metalness={0.55}
+          roughness={0.22}
+          emissive={building.accent}
+          emissiveIntensity={selected ? 0.65 : hovered ? 0.42 : 0.18}
+        />
+      </mesh>
+
+      {/* Glowing rooftop beacon */}
+      <mesh position={[0, h / 2 + 0.12, 0]}>
+        <boxGeometry args={[w * 0.72, 0.08, d * 0.72]} />
+        <meshStandardMaterial color={building.accent} emissive={building.accent} emissiveIntensity={1.1} />
+      </mesh>
+
+      {/* Floating holographic tag */}
+      <Html position={[0, h / 2 + 0.55, 0]} center distanceFactor={9}>
+        <button
+          type="button"
+          onClick={() => onSelect(building)}
+          className={`px-2.5 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap backdrop-blur-md border transition-all ${
+            selected
+              ? 'bg-cyan-500 text-white border-cyan-300 shadow-lg'
+              : 'bg-slate-900/80 text-slate-100 border-white/20 hover:border-cyan-400'
+          }`}
+        >
+          {building.code} • {building.name}
+        </button>
+      </Html>
+    </group>
+  );
+};
+
+function CampusGridAndRings() {
+  const ringRef = useRef<THREE.Mesh>(null);
+  useFrame((_, delta) => {
+    if (ringRef.current) {
+      ringRef.current.rotation.z += delta * 0.12;
+    }
+  });
+  return (
+    <group>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]} receiveShadow>
+        <circleGeometry args={[6.2, 64]} />
+        <meshStandardMaterial color="#0f172a" metalness={0.4} roughness={0.7} />
+      </mesh>
+      <gridHelper args={[12, 24, '#06b6d4', '#1e293b']} position={[0, 0.01, 0]} />
+      <mesh ref={ringRef} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.03, 0]}>
+        <ringGeometry args={[4.4, 4.52, 64]} />
+        <meshStandardMaterial color="#22d3ee" emissive="#22d3ee" emissiveIntensity={0.8} side={THREE.DoubleSide} />
+      </mesh>
+      <Float speed={1.5} floatIntensity={0.4}>
+        <mesh position={[0, 3.6, 0]}>
+          <octahedronGeometry args={[0.32, 0]} />
+          <meshStandardMaterial color="#38bdf8" emissive="#38bdf8" emissiveIntensity={1.2} wireframe />
+        </mesh>
+      </Float>
+    </group>
+  );
+}
+
+export const CampusScene3D: React.FC<{ heightClass?: string }> = ({ heightClass = 'h-[360px]' }) => {
+  const { enable3D, theme, toggle3D, webGLSupported } = useTheme();
+  const [selected, setSelected] = useState<CampusBuildingInfo>(BUILDINGS[0]);
+
+  const fallbackView = (
+    <div className={`relative ${heightClass} rounded-2xl glass-panel p-6 flex flex-col justify-between overflow-hidden`}>
+      <div className="flex items-center justify-between">
+        <div>
+          <span className="text-xs font-semibold uppercase tracking-wider text-cyan-400">Smart Campus Blueprint</span>
+          <h3 className="text-lg font-bold mt-1">Interactive Campus Directory</h3>
+        </div>
+        {webGLSupported && (
+          <button type="button" onClick={toggle3D} className="btn-secondary text-xs py-1.5 px-3">
+            Enable 3D Twin
+          </button>
+        )}
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 my-4">
+        {BUILDINGS.map((b) => (
+          <button
+            key={b.id}
+            type="button"
+            onClick={() => setSelected(b)}
+            className={`text-left p-3.5 rounded-xl border transition-all ${
+              selected.id === b.id
+                ? 'border-cyan-400 bg-cyan-500/10'
+                : 'border-slate-200/60 dark:border-white/10 hover:border-cyan-400/50'
+            }`}
+          >
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-cyan-400">{b.code}</span>
+              <Building2 className="w-4 h-4 text-slate-400" />
+            </div>
+            <p className="font-semibold text-sm mt-1">{b.name}</p>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{b.department}</p>
+          </button>
+        ))}
+      </div>
+      <div className="text-xs text-slate-500 dark:text-slate-400 flex flex-wrap gap-4">
+        <span className="inline-flex items-center gap-1"><Users className="w-3.5 h-3.5 text-cyan-400" /> {selected.capacity}</span>
+        <span className="inline-flex items-center gap-1"><Cpu className="w-3.5 h-3.5 text-emerald-400" /> {selected.energyStatus}</span>
+      </div>
+    </div>
+  );
+
+  if (!enable3D) return fallbackView;
+
+  return (
+    <ThreeErrorBoundary fallback={fallbackView}>
+      <div className={`relative ${heightClass} rounded-2xl overflow-hidden glass-panel`}>
+        <Canvas
+          shadows
+          dpr={[1, 1.5]}
+          camera={{ position: [6.5, 5.2, 7.2], fov: 44 }}
+          gl={{ antialias: true, powerPreference: 'high-performance' }}
+        >
+          <color attach="background" args={[theme === 'dark' ? '#060b18' : '#e2e8f0']} />
+          <fog attach="fog" args={[theme === 'dark' ? '#060b18' : '#e2e8f0', 12, 24]} />
+          <ambientLight intensity={theme === 'dark' ? 0.55 : 0.9} />
+          <directionalLight position={[8, 12, 6]} intensity={1.6} castShadow />
+          <pointLight position={[-4, 4, 4]} intensity={1.1} color="#22d3ee" />
+          <CampusGridAndRings />
+          {BUILDINGS.map((b) => (
+            <BuildingMesh key={b.id} building={b} selected={selected.id === b.id} onSelect={setSelected} />
+          ))}
+          <ContactShadows position={[0, 0, 0]} opacity={0.45} scale={12} blur={2} far={4} />
+          <Sparkles count={45} scale={9} size={2} speed={0.25} color="#38bdf8" />
+          <OrbitControls
+            enablePan={false}
+            minDistance={5}
+            maxDistance={13}
+            maxPolarAngle={Math.PI / 2.2}
+            autoRotate
+            autoRotateSpeed={0.55}
+          />
+        </Canvas>
+
+        {/* HUD Overlay */}
+        <div className="absolute top-3 left-3 right-3 flex items-start justify-between pointer-events-none">
+          <div className="glass-panel rounded-xl px-3.5 py-2.5 pointer-events-auto max-w-xs">
+            <div className="flex items-center gap-2">
+              <SparklesIcon className="w-4 h-4 text-cyan-400" />
+              <span className="text-xs font-bold uppercase tracking-wider text-cyan-400">
+                3D Campus Digital Twin
+              </span>
+            </div>
+            <p className="text-sm font-bold mt-1">{selected.name}</p>
+            <p className="text-xs text-slate-500 dark:text-slate-300">{selected.department}</p>
+            <p className="text-[11px] text-emerald-500 dark:text-emerald-400 mt-1">{selected.capacity}</p>
+          </div>
+          <button
+            type="button"
+            onClick={toggle3D}
+            className="pointer-events-auto text-xs px-3 py-1.5 rounded-lg bg-slate-900/75 text-slate-200 border border-white/15 hover:border-cyan-400"
+          >
+            2D Mode
+          </button>
+        </div>
+
+        <div className="absolute bottom-3 left-3 text-[11px] px-2.5 py-1 rounded-full bg-slate-900/65 text-slate-300 backdrop-blur-md">
+          Drag to orbit • Scroll to zoom • Click any building to inspect
+        </div>
+      </div>
+    </ThreeErrorBoundary>
+  );
+};
