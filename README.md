@@ -132,3 +132,31 @@ cd frontend
 npm test
 npm run build
 ```
+---
+
+## Project Structure
+
+```text
+Smart-Campus-Management-System/
+├── backend/
+│   ├── app/
+│   │   ├── models/
+│   │   ├── routes/
+│   │   ├── schemas/
+│   │   ├── services/
+│   │   └── utils/
+│   ├── migrations/
+│   ├── tests/
+│   └── wsgi.py
+├── frontend/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── context/
+│   │   ├── pages/
+│   │   ├── routes/
+│   │   └── three/
+│   └── package.json
+├── database/
+├── docs/
+├── compose.yaml
+└── README.md
