@@ -251,7 +251,51 @@ function CampusLandscaping() {
     </group>
   );
 }
+function CampusGardenLighting() {
+  const lampPositions: [number, number, number][] = [
+    [-3.5, 0, 0],
+    [3.5, 0, 0],
+    [-3.5, 0, -3.5],
+    [3.5, 0, -3.5],
+  ];
 
+  return (
+    <group>
+      {lampPositions.map((position, index) => (
+        <group key={index} position={position}>
+          {/* Lamp post */}
+          <mesh position={[0, 0.55, 0]} castShadow>
+            <cylinderGeometry args={[0.035, 0.06, 1.1, 12]} />
+            <meshStandardMaterial
+              color="#334155"
+              metalness={0.7}
+              roughness={0.3}
+            />
+          </mesh>
+
+          {/* Glowing golden lamp */}
+          <mesh position={[0, 1.15, 0]}>
+            <sphereGeometry args={[0.13, 16, 16]} />
+            <meshStandardMaterial
+              color="#fbbf24"
+              emissive="#f59e0b"
+              emissiveIntensity={2.5}
+            />
+          </mesh>
+
+          {/* Warm light */}
+          <pointLight
+            position={[0, 1.15, 0]}
+            color="#fbbf24"
+            intensity={1.2}
+            distance={4}
+            decay={2}
+          />
+        </group>
+      ))}
+    </group>
+  );
+}
 function CampusGridAndRings() {
   const ringRef = useRef<THREE.Mesh>(null);
 
@@ -449,6 +493,7 @@ export const CampusScene3D: React.FC<{ heightClass?: string }> = ({
 </mesh>
           <CampusGridAndRings />
           <CampusLandscaping />
+          <CampusGardenLighting />
 
           {BUILDINGS.map((b) => (
             <BuildingMesh
