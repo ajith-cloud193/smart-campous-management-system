@@ -344,6 +344,9 @@ export const CampusScene3D: React.FC<{ heightClass?: string }> = ({
           />
 
           <ambientLight intensity={theme === 'dark' ? 0.55 : 0.9} />
+          <hemisphereLight
+             args={['#c4b5fd', '#0f172a', 0.45]}
+          />
           <directionalLight
             position={[8, 12, 6]}
             intensity={1.6}
@@ -353,6 +356,11 @@ export const CampusScene3D: React.FC<{ heightClass?: string }> = ({
             position={[-4, 4, 4]}
             intensity={1.1}
             color="#22d3ee"
+          />
+          <pointLight
+            position={[4, 5, -4]}
+            intensity={0.8}
+            color="#a78bfa"
           />
 
           <CampusGridAndRings />
