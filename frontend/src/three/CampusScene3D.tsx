@@ -382,6 +382,55 @@ function CampusWaterFountain() {
     </group>
   );
 }
+function CampusStreetLights() {
+  const positions: [number, number, number][] = [
+    [-4.4, 0, 1.1],
+    [4.4, 0, 1.1],
+    [-4.4, 0, -1.8],
+    [4.4, 0, -1.8],
+  ];
+
+  return (
+    <group>
+      {positions.map((position, index) => (
+        <group key={index} position={position}>
+          {/* Tall street light pole */}
+          <mesh position={[0, 1.35, 0]} castShadow>
+            <cylinderGeometry args={[0.045, 0.075, 2.7, 12]} />
+            <meshStandardMaterial
+              color="#334155"
+              metalness={0.8}
+              roughness={0.25}
+            />
+          </mesh>
+
+          {/* Curved-style light arm */}
+          <mesh position={[0.28, 2.65, 0]} rotation={[0, 0, -0.25]}>
+            <boxGeometry args={[0.65, 0.07, 0.09]} />
+            <meshStandardMaterial color="#475569" metalness={0.7} />
+          </mesh>
+
+          {/* LED lamp */}
+          <mesh position={[0.55, 2.72, 0]}>
+            <boxGeometry args={[0.32, 0.12, 0.22]} />
+            <meshStandardMaterial
+              color="#fef3c7"
+              emissive="#fbbf24"
+              emissiveIntensity={2.5}
+            />
+          </mesh>
+
+          <pointLight
+            position={[0.55, 2.65, 0]}
+            color="#fde68a"
+            intensity={1.1}
+            distance={5}
+          />
+        </group>
+      ))}
+    </group>
+  );
+}
 function CampusBenches() {
   const benchPositions: [number, number, number][] = [
     [-1.8, 0, 3.35],
@@ -622,6 +671,7 @@ export const CampusScene3D: React.FC<{ heightClass?: string }> = ({
           <CampusGridAndRings />
           <CampusLandscaping />
           <CampusGardenLighting />
+          <CampusStreetLights />
           <CampusWaterFountain />
           <CampusBenches />
 
