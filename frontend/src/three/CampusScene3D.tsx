@@ -189,7 +189,50 @@ meshRef.current.scale.setScalar(nextScale);
     </group>
   );
 };
+function CampusLandscaping() {
+  const treePositions: [number, number, number][] = [
+    [-4.8, 0, 2.2],
+    [4.8, 0, 2.2],
+    [-4.8, 0, -2.8],
+    [4.8, 0, -3.2],
+    [-2.8, 0, 4.5],
+    [2.8, 0, 4.5],
+    [-5.1, 0, 0],
+    [5.1, 0, 0],
+  ];
 
+  return (
+    <group>
+      {treePositions.map((position, index) => (
+        <group key={index} position={position}>
+          {/* Tree trunk */}
+          <mesh position={[0, 0.45, 0]} castShadow>
+            <cylinderGeometry args={[0.09, 0.13, 0.9, 8]} />
+            <meshStandardMaterial color="#854d0e" />
+          </mesh>
+
+          {/* Tree leaves */}
+          <mesh position={[0, 1.25, 0]} castShadow>
+            <sphereGeometry args={[0.55, 12, 12]} />
+            <meshStandardMaterial
+              color={index % 2 === 0 ? '#16a34a' : '#15803d'}
+              roughness={0.85}
+            />
+          </mesh>
+
+          {/* Grass base */}
+          <mesh
+            rotation={[-Math.PI / 2, 0, 0]}
+            position={[0, 0.015, 0]}
+          >
+            <circleGeometry args={[0.55, 16]} />
+            <meshStandardMaterial color="#365c32" />
+          </mesh>
+        </group>
+      ))}
+    </group>
+  );
+}
 function CampusGridAndRings() {
   const ringRef = useRef<THREE.Mesh>(null);
 
@@ -386,6 +429,7 @@ export const CampusScene3D: React.FC<{ heightClass?: string }> = ({
   />
 </mesh>
           <CampusGridAndRings />
+          <CampusLandscaping />
 
           {BUILDINGS.map((b) => (
             <BuildingMesh
