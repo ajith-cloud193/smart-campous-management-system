@@ -394,7 +394,7 @@ export const CampusScene3D: React.FC<{ heightClass?: string }> = ({
 
         {/* HUD Overlay */}
         <div className="absolute top-3 left-3 right-3 flex items-start justify-between pointer-events-none">
-          <div className="glass-panel rounded-xl px-3.5 py-2.5 pointer-events-auto max-w-xs">
+          <div className="glass-panel rounded-xl px-4 py-3 pointer-events-auto max-w-xs shadow-lg border border-cyan-400/20 backdrop-blur-xl">
             <div className="flex items-center gap-2">
               <SparklesIcon className="w-4 h-4 text-cyan-400" />
               <span className="text-xs font-bold uppercase tracking-wider text-cyan-400">
