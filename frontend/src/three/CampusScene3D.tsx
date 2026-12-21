@@ -362,7 +362,29 @@ export const CampusScene3D: React.FC<{ heightClass?: string }> = ({
             intensity={0.8}
             color="#a78bfa"
           />
+          {/* Main Campus Road */}
+<mesh
+  rotation={[-Math.PI / 2, 0, 0]}
+  position={[0, 0.025, 0]}
+>
+  <planeGeometry args={[7.5, 0.48]} />
+  <meshStandardMaterial
+    color="#334155"
+    roughness={0.9}
+  />
+</mesh>
 
+{/* Connecting Walkway */}
+<mesh
+  rotation={[-Math.PI / 2, 0, 0]}
+  position={[0, 0.03, -1.2]}
+>
+  <planeGeometry args={[0.42, 5.5]} />
+  <meshStandardMaterial
+    color="#475569"
+    roughness={0.85}
+  />
+</mesh>
           <CampusGridAndRings />
 
           {BUILDINGS.map((b) => (
