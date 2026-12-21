@@ -1,4 +1,5 @@
-import React, { useCallback, useEffect, useState } from 'react';
+
+import React, { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import {
   Activity,
@@ -33,8 +34,13 @@ import { AnnouncementsView, MessagesView } from '../../components/MessagingAndNo
 import { ProfileSettingsView } from '../../components/ProfileSettingsView';
 import { NavItem, PortalLayout } from '../../layouts/PortalLayout';
 import { api, downloadBlobUrl } from '../../services/api';
-import { CampusScene3D } from '../../three/CampusScene3D';
 import { AuditLogItem, Course, Department, Examination, Fee, Subject, User } from '../../types';
+
+const CampusScene3D = lazy(() =>
+  import('../../three/CampusScene3D').then(module => ({
+    default: module.CampusScene3D
+  }))
+);
 
 const adminNav: NavItem[] = [
   { to: '/admin', label: 'Executive Analytics', icon: <LayoutDashboard className="w-4 h-4" />, end: true },
@@ -61,9 +67,12 @@ const AdminOverview: React.FC = () => {
   }
 
   const k = dash.kpis;
+
   return (
     <div className="space-y-6">
-      <CampusScene3D heightClass="h-[310px]" />
+      <Suspense fallback={<div className="h-[310px]" aria-label="Loading campus scene" />}>
+        <CampusScene3D heightClass="h-[310px]" />
+      </Suspense>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
         <FloatingCard3D>
@@ -149,10 +158,12 @@ const AdminOverview: React.FC = () => {
 
 const AdminUsersView: React.FC = () => {
   const [users, setUsers] = useState<User[]>([]);
+
   const load = async () => {
     const r = await api.get('/admin/users?per_page=100');
     setUsers(r.data.data || []);
   };
+
   useEffect(() => {
     load();
   }, []);
@@ -228,13 +239,16 @@ const AdminAcademicsView: React.FC = () => {
       api.get('/subjects?per_page=100'),
       api.get('/admin/faculty?per_page=100'),
     ]);
+
     const dList = d.data.data || [];
     const cList = c.data.data || [];
     const fList = f.data.data || [];
+
     setDepartments(dList);
     setCourses(cList);
     setSubjects(s.data.data || []);
     setFaculty(fList);
+
     if (!courseForm.department_id && dList.length) setCourseForm((p) => ({ ...p, department_id: dList[0].id }));
     if (!subjForm.course_id && cList.length) setSubjForm((p) => ({ ...p, course_id: cList[0].id }));
     if (!subjForm.faculty_id && fList.length) setSubjForm((p) => ({ ...p, faculty_id: fList[0].id }));
@@ -329,11 +343,17 @@ const AdminTimetablesAndExamsView: React.FC = () => {
   const [exForm, setExForm] = useState({ subject_id: 0, title: '', exam_type: 'final', exam_date: '', start_time: '09:30', end_time: '12:30', venue: 'Main Hall', semester: 5 });
 
   const load = useCallback(async () => {
-    const [s, t, ex] = await Promise.all([api.get('/subjects?per_page=100'), api.get('/timetables'), api.get('/examinations?per_page=100')]);
+    const [s, t, ex] = await Promise.all([
+      api.get('/subjects?per_page=100'),
+      api.get('/timetables'),
+      api.get('/examinations?per_page=100')
+    ]);
+
     const sList = s.data.data || [];
     setSubjects(sList);
     setTimetables(t.data.data || []);
     setExams(ex.data.data || []);
+
     if (!ttForm.subject_id && sList.length) {
       setTtForm((p) => ({ ...p, subject_id: sList[0].id }));
       setExForm((p) => ({ ...p, subject_id: sList[0].id }));
@@ -427,10 +447,15 @@ const AdminFeesView: React.FC = () => {
   const [form, setForm] = useState({ student_id: 0, title: '', semester: 5, amount: 1500, due_date: '' });
 
   const load = useCallback(async () => {
-    const [fRes, sRes] = await Promise.all([api.get('/fees?per_page=100'), api.get('/admin/students?per_page=100')]);
+    const [fRes, sRes] = await Promise.all([
+      api.get('/fees?per_page=100'),
+      api.get('/admin/students?per_page=100')
+    ]);
+
     const stList = sRes.data.data || [];
     setFees(fRes.data.data || []);
     setStudents(stList);
+
     if (!form.student_id && stList.length) setForm((p) => ({ ...p, student_id: stList[0].id }));
   }, [form.student_id]);
 
@@ -475,6 +500,7 @@ const AdminFeesView: React.FC = () => {
 
 const AdminAuditLogsView: React.FC = () => {
   const [logs, setLogs] = useState<AuditLogItem[]>([]);
+
   useEffect(() => {
     api.get('/admin/audit-logs?per_page=100').then((r) => setLogs(r.data.data || []));
   }, []);
@@ -524,7 +550,9 @@ const AdminSettingsView: React.FC = () => {
           <CheckCircle2 className="w-4 h-4" /> Save Configuration
         </button>
       </div>
+
       {msg && <div className="p-3 rounded-xl bg-emerald-500/15 text-emerald-400 text-xs">{msg}</div>}
+
       <div className="space-y-3">
         {settings.map((s) => (
           <div key={s.key} className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center p-3 rounded-xl bg-slate-200/40 dark:bg-white/5">
