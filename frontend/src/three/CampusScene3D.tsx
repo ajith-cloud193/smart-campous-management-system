@@ -382,6 +382,48 @@ function CampusWaterFountain() {
     </group>
   );
 }
+function CampusBenches() {
+  const benchPositions: [number, number, number][] = [
+    [-1.8, 0, 3.35],
+    [1.8, 0, 3.35],
+  ];
+
+  return (
+    <group>
+      {benchPositions.map((position, index) => (
+        <group
+          key={index}
+          position={position}
+          rotation={[0, index === 0 ? Math.PI / 2 : -Math.PI / 2, 0]}
+        >
+          {/* Wooden Seat */}
+          <mesh position={[0, 0.55, 0]} castShadow>
+            <boxGeometry args={[1.5, 0.14, 0.42]} />
+            <meshStandardMaterial color="#92400e" roughness={0.65} />
+          </mesh>
+
+          {/* Backrest */}
+          <mesh position={[0, 0.88, -0.18]} castShadow>
+            <boxGeometry args={[1.5, 0.55, 0.1]} />
+            <meshStandardMaterial color="#78350f" roughness={0.7} />
+          </mesh>
+
+          {/* Metal Legs */}
+          {[-0.58, 0.58].map((x) => (
+            <mesh key={x} position={[x, 0.27, 0]} castShadow>
+              <boxGeometry args={[0.09, 0.54, 0.32]} />
+              <meshStandardMaterial
+                color="#475569"
+                metalness={0.75}
+                roughness={0.3}
+              />
+            </mesh>
+          ))}
+        </group>
+      ))}
+    </group>
+  );
+}
 function CampusGridAndRings() {
   const ringRef = useRef<THREE.Mesh>(null);
 
@@ -581,6 +623,7 @@ export const CampusScene3D: React.FC<{ heightClass?: string }> = ({
           <CampusLandscaping />
           <CampusGardenLighting />
           <CampusWaterFountain />
+          <CampusBenches />
 
           {BUILDINGS.map((b) => (
             <BuildingMesh
