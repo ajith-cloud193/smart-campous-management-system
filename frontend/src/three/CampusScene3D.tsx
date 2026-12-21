@@ -393,8 +393,11 @@ export const CampusScene3D: React.FC<{ heightClass?: string }> = ({
             <p className="text-[11px] text-emerald-500 dark:text-emerald-400 mt-1">
               {selected.capacity}
             </p>
+            <p className="text-[11px] text-cyan-400 mt-1">
+               Energy Status: {selected.energyStatus}
+            </p>
           </div>
-
+          
           <button
             type="button"
             onClick={toggle3D}
