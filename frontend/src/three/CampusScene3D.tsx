@@ -296,6 +296,92 @@ function CampusGardenLighting() {
     </group>
   );
 }
+function CampusWaterFountain() {
+  const waterJets = useRef<THREE.Mesh[]>([]);
+
+  useFrame(({ clock }) => {
+    waterJets.current.forEach((jet, index) => {
+      if (!jet) return;
+
+      const wave = Math.sin(clock.elapsedTime * 2.5 + index * 1.8);
+      const height = 0.75 + (wave + 1) * 0.2;
+
+      jet.scale.y = height;
+      jet.position.y = 0.3 + height / 2;
+    });
+  });
+
+  return (
+    <group position={[0, 0, 3.35]}>
+      {/* Stone Fountain Basin */}
+      <mesh position={[0, 0.16, 0]} receiveShadow>
+        <cylinderGeometry args={[0.9, 0.82, 0.32, 48, 1, true]} />
+        <meshStandardMaterial
+          color="#64748b"
+          metalness={0.65}
+          roughness={0.3}
+          side={THREE.DoubleSide}
+        />
+      </mesh>
+
+      {/* Blue Water Surface */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.29, 0]}>
+        <circleGeometry args={[0.76, 48]} />
+        <meshStandardMaterial
+          color="#0ea5e9"
+          emissive="#0284c7"
+          emissiveIntensity={0.8}
+          metalness={0.5}
+          roughness={0.18}
+          transparent
+          opacity={0.85}
+        />
+      </mesh>
+
+      {/* Decorative Basin Border */}
+      <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0.32, 0]}>
+        <torusGeometry args={[0.84, 0.055, 12, 48]} />
+        <meshStandardMaterial
+          color="#94a3b8"
+          metalness={0.8}
+          roughness={0.2}
+        />
+      </mesh>
+
+      {/* Animated Water Jets */}
+      {[0, 1, 2].map((index) => (
+        <mesh
+          key={index}
+          ref={(mesh) => {
+            if (mesh) waterJets.current[index] = mesh;
+          }}
+          position={[
+            index === 0 ? 0 : index === 1 ? -0.32 : 0.32,
+            0.75,
+            index === 0 ? 0 : 0.15,
+          ]}
+        >
+          <cylinderGeometry args={[0.025, 0.055, 1, 12]} />
+          <meshStandardMaterial
+            color="#7dd3fc"
+            emissive="#38bdf8"
+            emissiveIntensity={2}
+            transparent
+            opacity={0.8}
+          />
+        </mesh>
+      ))}
+
+      {/* Fountain Blue Glow */}
+      <pointLight
+        position={[0, 1, 0]}
+        color="#38bdf8"
+        intensity={1.5}
+        distance={3}
+      />
+    </group>
+  );
+}
 function CampusGridAndRings() {
   const ringRef = useRef<THREE.Mesh>(null);
 
@@ -494,6 +580,7 @@ export const CampusScene3D: React.FC<{ heightClass?: string }> = ({
           <CampusGridAndRings />
           <CampusLandscaping />
           <CampusGardenLighting />
+          <CampusWaterFountain />
 
           {BUILDINGS.map((b) => (
             <BuildingMesh
