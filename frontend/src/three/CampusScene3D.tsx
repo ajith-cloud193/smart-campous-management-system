@@ -89,10 +89,15 @@ const BuildingMesh: React.FC<BuildingMeshProps> = ({
     if (meshRef.current) {
       const targetScale = hovered || selected ? 1.06 : 1.0;
 
-      meshRef.current.scale.lerp(
-        new THREE.Vector3(targetScale, targetScale, targetScale),
-        delta * 6
-      );
+      const currentScale = meshRef.current.scale.x;
+
+const nextScale = THREE.MathUtils.lerp(
+  currentScale,
+  targetScale,
+  Math.min(delta * 6, 1)
+);
+
+meshRef.current.scale.setScalar(nextScale);
 
       if (materialRef.current) {
         const pulse = selected
