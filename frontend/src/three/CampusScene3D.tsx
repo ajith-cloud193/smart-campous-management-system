@@ -205,34 +205,53 @@ function CampusLandscaping() {
     <group>
       {treePositions.map((position, index) => (
         <group key={index} position={position}>
-          {/* Tree trunk */}
+          {/* Tree Trunk */}
           <mesh position={[0, 0.45, 0]} castShadow>
-            <cylinderGeometry args={[0.09, 0.13, 0.9, 8]} />
-            <meshStandardMaterial color="#854d0e" />
+            <cylinderGeometry args={[0.09, 0.14, 0.9, 12]} />
+            <meshStandardMaterial color="#854d0e" roughness={0.9} />
           </mesh>
 
-          {/* Tree leaves */}
+          {/* Main Tree Canopy */}
           <mesh position={[0, 1.25, 0]} castShadow>
-            <sphereGeometry args={[0.55, 12, 12]} />
+            <sphereGeometry args={[0.55, 24, 24]} />
             <meshStandardMaterial
-              color={index % 2 === 0 ? '#16a34a' : '#15803d'}
+              color={index % 2 === 0 ? "#166534" : "#15803d"}
               roughness={0.85}
             />
           </mesh>
 
-          {/* Grass base */}
+          {/* Upper Green Canopy */}
+          <mesh position={[0, 1.65, 0]} castShadow>
+            <sphereGeometry args={[0.38, 20, 20]} />
+            <meshStandardMaterial color="#22c55e" roughness={0.8} />
+          </mesh>
+
+          {/* Side Leaves */}
+          <mesh position={[-0.32, 1.18, 0.12]} castShadow>
+            <sphereGeometry args={[0.3, 16, 16]} />
+            <meshStandardMaterial color="#15803d" />
+          </mesh>
+
+          <mesh position={[0.32, 1.18, -0.12]} castShadow>
+            <sphereGeometry args={[0.3, 16, 16]} />
+            <meshStandardMaterial color="#16a34a" />
+          </mesh>
+
+          {/* Grass Base */}
           <mesh
             rotation={[-Math.PI / 2, 0, 0]}
             position={[0, 0.015, 0]}
+            receiveShadow
           >
-            <circleGeometry args={[0.55, 16]} />
-            <meshStandardMaterial color="#365c32" />
+            <circleGeometry args={[0.7, 32]} />
+            <meshStandardMaterial color="#365c32" roughness={1} />
           </mesh>
         </group>
       ))}
     </group>
   );
 }
+
 function CampusGridAndRings() {
   const ringRef = useRef<THREE.Mesh>(null);
 
