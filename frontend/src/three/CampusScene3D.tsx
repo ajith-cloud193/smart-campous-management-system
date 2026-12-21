@@ -145,6 +145,22 @@ meshRef.current.scale.setScalar(nextScale);
           emissiveIntensity={selected ? 0.65 : hovered ? 0.42 : 0.18}
         />
       </mesh>
+      {/* Selected Building Highlight Ring */}
+      <mesh
+        visible={selected}
+        rotation={[-Math.PI / 2, 0, 0]}
+        position={[0, -h / 2 + 0.06, 0]}
+      >
+        <ringGeometry args={[Math.max(w, d) * 0.55, Math.max(w, d) * 0.62, 48]} />
+        <meshStandardMaterial
+          color="#22d3ee"
+          emissive="#22d3ee"
+          emissiveIntensity={1.5}
+          transparent
+          opacity={0.9}
+          side={THREE.DoubleSide}
+        />
+      </mesh>
 
       {/* Glowing rooftop beacon */}
       <mesh position={[0, h / 2 + 0.12, 0]}>
