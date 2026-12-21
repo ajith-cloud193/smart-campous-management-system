@@ -109,7 +109,7 @@ meshRef.current.scale.setScalar(nextScale);
         materialRef.current.emissiveIntensity = THREE.MathUtils.lerp(
           materialRef.current.emissiveIntensity,
           pulse,
-          delta * 5
+          Math.min(delta * 5, 1)
         );
       }
     }
