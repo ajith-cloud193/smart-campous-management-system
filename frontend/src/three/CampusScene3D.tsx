@@ -403,6 +403,9 @@ export const CampusScene3D: React.FC<{ heightClass?: string }> = ({
             </div>
 
             <p className="text-sm font-bold mt-1">{selected.name}</p>
+            <span className="inline-flex mt-1 px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-400 text-[10px] font-bold tracking-wider border border-cyan-400/20">
+                  BUILDING CODE: {selected.code}
+            </span>
             <p className="text-xs text-slate-500 dark:text-slate-300">
               {selected.department}
             </p>
